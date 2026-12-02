@@ -78,8 +78,8 @@ summary::-webkit-details-marker{display:none}
 <script src="https://line-scdn.net"></script>
 <script>
 const CONFIG = {
-  LIFF_ID: '',   // ใส่ LIFF ID จาก LINE Developers Console
-  API_URL: 'https://google.com'    // ใส่ URL ของ Apps Script Web app (ลงท้ายด้วย /exec)
+  LIFF_ID: '',
+  API_URL: 'https://google.com'
 };
 
 const DEMO = [
@@ -97,7 +97,13 @@ const STATUS = {'ปรกติ':'ok','ปกติ':'ok','ใกล้หม�
 const RANK = {out:0, crit:1, low:2, ok:3, na:4};
 const state = {items:[], status:'all', q:'', sort:'urgent'};
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function esc(s) {
+  const div = document.createElement('div');
+  div.textContent = String(s ?? '');
+  return div.innerHTML;
+}
+
 const num = v => Number(String(v ?? '').replace(/,/g, '')) || 0;
 const fmt = n => Number(n || 0).toLocaleString('th-TH', {maximumFractionDigits: 0});
 const fmt1 = n => Number(n || 0).toLocaleString('th-TH', {maximumFractionDigits: 1});
@@ -115,3 +121,4 @@ function normalize(r){
   const label = String(r['สถานะ'] || '').trim();
   return {
     pid: clean(r['รหัสสินค้า']), code: clean(r['Code']), name: clean(r['ชื่อสินค้า']) || '(ไม่มีชื่อ)',
+    bc: clean(r['Barcode']), bc12: clean(r['Barcode (P.12)']), bc24: clean(r['Barcode (P.24)']), bc48: clean(r['Barcode (P.48)']),
