@@ -48,7 +48,7 @@ summary::-webkit-details-marker{display:none}
 .qty small{font-weight:400;font-size:11px;color:var(--sub)}
 .tag{display:inline-block;font-size:11px;border-radius:999px;padding:0 9px}
 .s-ok{background:var(--mint);color:var(--mint-ink)}.s-low{background:var(--butter);color:var(--butter-ink)}.s-crit{background:var(--peach);color:var(--peach-ink)}.s-out{background:var(--rose);color:#fff}.s-na{background:var(--lilac);color:var(--sub)}
-.more{padding:2px 14px 12px;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;color:var(--sub)}
+.more{padding:6px 14px 14px;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;color:var(--sub);border-top:1px dashed var(--line);margin:0 14px;padding-left:0;padding-right:0}
 .more b{font-weight:500;color:var(--ink);text-align:right;word-break:break-all}
 .empty,.err{padding:28px 16px;text-align:center;color:var(--sub);font-size:14px}
 .err{color:var(--peach-ink)}
@@ -62,7 +62,7 @@ summary::-webkit-details-marker{display:none}
   <div id="demo" class="demo" hidden>กำลังแสดงข้อมูลตัวอย่าง ใส่ API_URL ในไฟล์เพื่อดึงข้อมูลจาก Google Sheet</div>
   <div class="kpis" id="kpis"></div>
   <div class="tools">
-    <input id="q" type="search" placeholder="ค้นหาชื่อ รหัส หรือบาร์โค้ด" aria-label="ค้นหาสินค้า">
+    <input id="q" type="search" placeholder="ค้นหาชื่อ หรือ Code" aria-label="ค้นหาสินค้า">
     <select id="sort" aria-label="เรียงลำดับ">
       <option value="urgent">เร่งด่วนก่อน</option>
       <option value="name">ชื่อ ก-ฮ</option>
@@ -78,150 +78,115 @@ summary::-webkit-details-marker{display:none}
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 const CONFIG = {
-  LIFF_ID: '',   // ใส่ LIFF ID จาก LINE Developers Console
-  API_URL: 'https://script.google.com/macros/s/AKfycbyuyJihju1chsRTM9Htbemfv9IeD0OnFhc7YlcO2RJg9fW_WMk3HB61eb2txTPmC8QLrw/exec'    // ใส่ URL ของ Apps Script Web app (ลงท้ายด้วย /exec)
+  LIFF_ID: '',   // ใส่ LIFF ID จาก LINE Developers Console (ถ้ามี)
+  API_URL: 'https://script.google.com/macros/s/AKfycbyuyJihju1chsRTM9Htbemfv9IeD0OnFhc7YlcO2RJg9fW_WMk3HB61eb2txTPmC8QLrw/exec'
 };
 
 const DEMO = [
-  {"รหัสสินค้า": "65WAWO211X106EO(24) ", "Barcode": 8857127849010, "Barcode (P.12)": "-", "Barcode (P.24)": 18857127849109, "Barcode (P.48)": "-", "Code": "CJ-1", "ชื่อสินค้า": "แคทเทสต์ กป. ทูน่าเยลลี่", "สิงหาคม": 23, "กันยายน": 8, "ตุลาคม": 13, "เฉลี่ย 3 เดือนย้อนหลัง": 14.67, "คงเหลือพร้อมขาย": 25, "เฉลี่ยขาย/วัน": 0.49, "จำนวนวันขาย": 51.14, "สถานะ": "ปกติ"},
-  {"รหัสสินค้า": "MPCABS5WON95X170(48) ", "Barcode": 8857127849386, "Barcode (P.12)": 28857127849618, "Barcode (P.24)": "-", "Barcode (P.48)": 28857127849649, "Code": "ST-1", "ชื่อสินค้า": "แคทเทสต์ ปลาทูน่าแท่ง รสทูน่า", "สิงหาคม": 64, "กันยายน": 54, "ตุลาคม": 158, "เฉลี่ย 3 เดือนย้อนหลัง": 92, "คงเหลือพร้อมขาย": 48, "เฉลี่ยขาย/วัน": 3.07, "จำนวนวันขาย": 15.65, "สถานะ": "ใกล้หมด"},
-  {"รหัสสินค้า": "MPCABS5SLN95X170(48) ", "Barcode": 8857127849409, "Barcode (P.12)": 28857127849632, "Barcode (P.24)": "-", "Barcode (P.48)": 28857127849663, "Code": "ST-3", "ชื่อสินค้า": "แคทเทสต์ ปลาทูน่าแท่ง รสหอยเชลล์", "สิงหาคม": 24, "กันยายน": 23, "ตุลาคม": 136, "เฉลี่ย 3 เดือนย้อนหลัง": 61, "คงเหลือพร้อมขาย": 0, "เฉลี่ยขาย/วัน": 2.03, "จำนวนวันขาย": 0, "สถานะ": "หมด"},
-  {"รหัสสินค้า": "671MCV95X145X25(48) ", "Barcode": 8857127849232, "Barcode (P.12)": 28857127849311, "Barcode (P.24)": "-", "Barcode (P.48)": 28857127849335, "Code": "KT-1", "ชื่อสินค้า": "แคทเทสต์ เพาช์ มูสปลาทูน่าและไก่สูตรลูกแมว", "สิงหาคม": 49, "กันยายน": 119, "ตุลาคม": 160, "เฉลี่ย 3 เดือนย้อนหลัง": 109.33, "คงเหลือพร้อมขาย": 8, "เฉลี่ยขาย/วัน": 3.64, "จำนวนวันขาย": 2.2, "สถานะ": "วิกฤต"},
-  {"รหัสสินค้า": "67WAWO95X145X25(48) ", "Barcode": 8857127849102, "Barcode (P.12)": 28857127849014, "Barcode (P.24)": "-", "Barcode (P.48)": 28857127849144, "Code": "J-1", "ชื่อสินค้า": "แคทเทสต์ เพาช์ ทูน่าเยลลี่", "สิงหาคม": 483, "กันยายน": 539, "ตุลาคม": 803, "เฉลี่ย 3 เดือนย้อนหลัง": 608.33, "คงเหลือพร้อมขาย": 280, "เฉลี่ยขาย/วัน": 20.28, "จำนวนวันขาย": 13.81, "สถานะ": "วิกฤต"},
-  {"รหัสสินค้า": "67WABA95X145X25(48) ", "Barcode": 8857127849188, "Barcode (P.12)": 28857127849090, "Barcode (P.24)": "-", "Barcode (P.48)": 28857127849229, "Code": "HT-1", "ชื่อสินค้า": "แคทเทสต์ เฮลตี้ ทูน่าเยลลี่(มะเขือเทศ)", "สิงหาคม": 311, "กันยายน": 307, "ตุลาคม": 415, "เฉลี่ย 3 เดือนย้อนหลัง": 344.33, "คงเหลือพร้อมขาย": 239, "เฉลี่ยขาย/วัน": 11.48, "จำนวนวันขาย": 20.82, "สถานะ": "ใกล้หมด"},
-  {"รหัสสินค้า": null, "Barcode": 8857127849614, "Barcode (P.12)": 28857127849892, "Barcode (P.24)": "-", "Barcode (P.48)": 28857127849953, "Code": "VJ-1", "ชื่อสินค้า": "แคทเทสต์ แวลูมีล ทูน่าในเยลลี่ 60g.", "สิงหาคม": 0, "กันยายน": 0, "ตุลาคม": 0, "เฉลี่ย 3 เดือนย้อนหลัง": 0, "คงเหลือพร้อมขาย": 0, "เฉลี่ยขาย/วัน": 0, "จำนวนวันขาย": "0", "สถานะ": "ปกติ"},
-  {"รหัสสินค้า": "675BA7O95X145X25(48) ", "Barcode": 8857127849669, "Barcode (P.12)": 28857127849946, "Barcode (P.24)": "-", "Barcode (P.48)": 38857127849004, "Code": "VG-2", "ชื่อสินค้า": "แคทเทสต์ แวลูมีล ทูน่าแซลมอนในเกรวี่ 60g.", "สิงหาคม": 228, "กันยายน": 263, "ตุลาคม": 377, "เฉลี่ย 3 เดือนย้อนหลัง": 289.33, "คงเหลือพร้อมขาย": 314, "เฉลี่ยขาย/วัน": 9.64, "จำนวนวันขาย": 32.56, "สถานะ": "ปกติ"}
+  {"Code": "CJ-1", "ชื่อสินค้า": "แคทเทสต์ กป. ทูน่าเยลลี่", "เฉลี่ย 3 เดือนย้อนหลัง": 9, "คงเหลือพร้อมขาย": 21, "เฉลี่ยขาย/วัน": 0.3, "สถานะ": "ปกติ"},
+  {"Code": "ST-1", "ชื่อสินค้า": "แคทเทสต์ ปลาทูน่าแท่ง รสทูน่า", "เฉลี่ย 3 เดือนย้อนหลัง": 107.33, "คงเหลือพร้อมขาย": 99, "เฉลี่ยขาย/วัน": 3.58, "สถานะ": "ใกล้หมด"},
+  {"Code": "ST-3", "ชื่อสินค้า": "แคทเทสต์ ปลาทูน่าแท่ง รสหอยเชลล์", "เฉลี่ย 3 เดือนย้อนหลัง": 55.33, "คงเหลือพร้อมขาย": 0, "เฉลี่ยขาย/วัน": 1.84, "สถานะ": "หมด"},
+  {"Code": "KT-1", "ชื่อสินค้า": "แคทเทสต์ เพาช์ มูสปลาทูน่าและไก่สูตรลูกแมว", "เฉลี่ย 3 เดือนย้อนหลัง": 122, "คงเหลือพร้อมขาย": 46, "เฉลี่ยขาย/วัน": 4.07, "สถานะ": "วิกฤต"},
+  {"Code": "VG-1", "ชื่อสินค้า": "แคทเทสต์ แวลูมีล ทูน่าในเกรวี่ 60g.", "เฉลี่ย 3 เดือนย้อนหลัง": 0, "คงเหลือพร้อมขาย": 176, "เฉลี่ยขาย/วัน": 0, "สถานะ": "ปกติ"}
 ];
 
-const STATUS = {'ปรกติ':'ok','ปกติ':'ok','ใกล้หมด':'low','วิกฤต':'crit','หมด':'out'};
-const RANK = {out:0, crit:1, low:2, ok:3, na:4};
-const state = {items:[], status:'all', q:'', sort:'urgent'};
+let ALL = [];
+let state = { status: 'all', cat: 'all', q: '', sort: 'urgent' };
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num = v => Number(String(v ?? '').replace(/,/g, '')) || 0;
-const fmt = n => Number(n || 0).toLocaleString('th-TH', {maximumFractionDigits: 0});
-const fmt1 = n => Number(n || 0).toLocaleString('th-TH', {maximumFractionDigits: 1});
-const clean = v => { const s = String(v ?? '').replace(/\u00a0/g,' ').trim(); return (s === '' || s === '-') ? '' : s; };
+const fmt = n => {
+  const num = Number(n);
+  if (isNaN(num)) return esc(n);
+  return Number.isInteger(num) ? num.toLocaleString('th-TH') : num.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
 
-function imgUrl(v){
-  const u = clean(v); if(!u) return '';
-  const m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || u.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([\w-]+)/);
-  return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : u;
+function driveImg(url) {
+  if (!url) return '';
+  const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/id=([a-zA-Z0-9_-]+)/);
+  return m ? `https://google.com{m[1]}&sz=w200` : url;
 }
 
-function normalize(r){
-  const keys = Object.keys(r), a = keys.indexOf('ชื่อสินค้า'), b = keys.indexOf('เฉลี่ย 3 เดือนย้อนหลัง');
-  const months = (a >= 0 && b > a) ? keys.slice(a + 1, b).map(k => ({m: k, v: num(r[k])})) : [];
-  const label = String(r['สถานะ'] || '').trim();
-  return {
-    pid: clean(r['รหัสสินค้า']), code: clean(r['Code']), name: clean(r['ชื่อสินค้า']) || '(ไม่มีชื่อ)',
-    bc: clean(r['Barcode']), bc12: clean(r['Barcode (P.12)']), bc24: clean(r['Barcode (P.24)']), bc48: clean(r['Barcode (P.48)']),
-    avg3m: num(r['เฉลี่ย 3 เดือนย้อนหลัง']), qty: num(r['คงเหลือพร้อมขาย']),
-    rate: num(r['เฉลี่ยขาย/วัน']), days: num(r['จำนวนวันขาย']),
-    months: months,
-    img: imgUrl(r['URL รูป'] || r['รูป'] || r['Image']),
-    label: label, status: STATUS[label] || 'na'
-  };
+function getCat(code) {
+  if (!code) return 'อื่นๆ';
+  const prefix = String(code).split('-')[0].toUpperCase();
+  const map = { CJ: 'กระป๋องเยลลี่', CG: 'กระป๋องเกรวี่', ST: 'ขนมแท่ง', KT: 'ลูกแมว', SR: 'แมวสูงอายุ', J: 'เพาช์เยลลี่', G: 'เพาช์เกรวี่', HT: 'เฮลตี้', VJ: 'แวลูมีลเยลลี่', VG: 'แวลูมีลเกรวี่' };
+  return map[prefix] || prefix;
 }
 
-function filtered(){
-  const q = state.q.trim().toLowerCase();
-  const rows = state.items.filter(p => {
-    const sOk = state.status === 'all' || p.status === state.status || (state.status === 'warn' && (p.status === 'low' || p.status === 'crit'));
-    const text = [p.name, p.pid, p.code, p.bc, p.bc12, p.bc24, p.bc48].join(' ').toLowerCase();
-    return sOk && (!q || text.includes(q));
+function statusClass(s) {
+  if (s === 'ปกติ') return 's-ok';
+  if (s === 'ใกล้หมด') return 's-low';
+  if (s === 'วิกฤต') return 's-crit';
+  if (s === 'หมด') return 's-out';
+  return 's-na';
+}
+
+function urgentRank(s) {
+  return { 'หมด': 1, 'วิกฤต': 2, 'ใกล้หมด': 3, 'ปกติ': 4 }[s] || 5;
+}
+
+function renderKPIs() {
+  const total = ALL.length;
+  const sumQty = ALL.reduce((a, b) => a + (Number(b['คงเหลือพร้อมขาย']) || 0), 0);
+  const low = ALL.filter(p => p['สถานะ'] === 'ใกล้หมด').length;
+  const crit = ALL.filter(p => p['สถานะ'] === 'วิกฤต').length;
+  const out = ALL.filter(p => p['สถานะ'] === 'หมด').length;
+
+  $('kpis').innerHTML = `
+    <button class="kpi k1 w3 ${state.status === 'all' ? 'on' : ''}" data-st="all">
+      <small>รายการทั้งหมด</small><b>${fmt(total)} <span class="u">รายการ</span></b>
+    </button>
+    <div class="kpi k2 w3" style="cursor:default">
+      <small>คงเหลือรวม</small><b>${fmt(sumQty)} <span class="u">กล่อง</span></b>
+    </div>
+    <button class="kpi low w2 ${state.status === 'ใกล้หมด' ? 'on' : ''}" data-st="ใกล้หมด">
+      <small>ใกล้หมด</small><b>${fmt(low)}</b>
+    </button>
+    <button class="kpi crit w2 ${state.status === 'วิกฤต' ? 'on' : ''}" data-st="วิกฤต">
+      <small>วิกฤต</small><b>${fmt(crit)}</b>
+    </button>
+    <button class="kpi out w2 ${state.status === 'หมด' ? 'on' : ''}" data-st="หมด">
+      <small>หมด</small><b>${fmt(out)}</b>
+    </button>
+  `;
+
+  $('kpis').querySelectorAll('button[data-st]').forEach(btn => {
+    btn.onclick = () => {
+      const st = btn.dataset.st;
+      state.status = (state.status === st && st !== 'all') ? 'all' : st;
+      render();
+    };
   });
-  const by = {
-    urgent:(a,b)=>RANK[a.status]-RANK[b.status] || a.days-b.days,
-    name:(a,b)=>a.name.localeCompare(b.name,'th'),
-    qty:(a,b)=>a.qty-b.qty,
-    rate:(a,b)=>b.rate-a.rate
-  };
-  return rows.sort(by[state.sort]);
 }
 
-function renderKpis(){
-  const all = state.items, n = s => all.filter(p=>p.status===s).length;
-  const units = all.reduce((s,p)=>s+p.qty, 0);
-  const tiles = [
-    ['all','สินค้าทั้งหมด',fmt(all.length),'รายการ','k1 w3'],
-    ['units','พร้อมขายรวม',fmt(units),'กล่อง','k2 w3'],
-    ['low','ใกล้หมด',fmt(n('low')),'รายการ','low w2'],
-    ['crit','วิกฤต',fmt(n('crit')),'รายการ','crit w2'],
-    ['out','หมดแล้ว',fmt(n('out')),'รายการ','out w2']
-  ];
-  $('kpis').innerHTML = tiles.map(t =>
-    `<button class="kpi ${t[4]} ${state.status===t[0]?'on':''}" data-s="${t[0]}"><small>${t[1]}</small><b>${t[2]}</b> <span class="u">${t[3]}</span></button>`).join('');
+function renderChips() {
+  const cats = ['all', ...new Set(ALL.map(p => getCat(p['Code'])))];
+  $('chips').innerHTML = cats.map(c => `
+    <button class="chip ${state.cat === c ? 'on' : ''}" data-cat="${esc(c)}">
+      ${c === 'all' ? 'ทั้งหมด' : esc(c)}
+    </button>
+  `).join('');
+
+  $('chips').querySelectorAll('.chip').forEach(btn => {
+    btn.onclick = () => {
+      state.cat = btn.dataset.cat;
+      render();
+    };
+  });
 }
 
-function renderChips(){
-  const defs = [['all','ทั้งหมด'],['ok','ปกติ'],['low','ใกล้หมด'],['crit','วิกฤต'],['out','หมด']];
-  $('chips').innerHTML = defs.map(d => {
-    const c = d[0]==='all' ? state.items.length : state.items.filter(p=>p.status===d[0]).length;
-    return `<button class="chip ${state.status===d[0]?'on':''}" data-s="${d[0]}">${d[1]} ${fmt(c)}</button>`;
-  }).join('');
-}
-
-function detail(label, value){ return value ? `<span>${label}</span><b>${esc(value)}</b>` : ''; }
-
-function renderList(){
-  const rows = filtered();
-  $('count').textContent = `แสดง ${fmt(rows.length)} จากทั้งหมด ${fmt(state.items.length)} รายการ`;
-  if(!rows.length){ $('list').innerHTML = '<div class="empty">ไม่พบสินค้าที่ตรงกับตัวกรอง ลองล้างคำค้นหาหรือเลือกสถานะอื่น</div>'; return; }
-  $('list').innerHTML = rows.map(p => `
-    <details>
-      <summary>
-        <div class="thumb">📦${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div>
-        <div class="info"><div class="name">${esc(p.name)}</div>
-          <div class="meta">${esc(p.code)}${p.code && p.rate ? ' · ' : ''}${p.rate ? 'ขายเฉลี่ย ' + fmt1(p.rate) + '/วัน' : ''}${p.qty > 0 && p.days ? ' · พอขาย ~' + fmt(p.days) + ' วัน' : ''}</div></div>
-        <div class="right"><div class="qty">${fmt(p.qty)} <small>กล่อง</small></div><span class="tag s-${p.status}">${esc(p.label || 'ไม่ระบุ')}</span></div>
-      </summary>
-      <div class="more">
-        ${detail('รหัสสินค้า', p.pid)}${detail('Code', p.code)}${detail('Barcode', p.bc)}
-        ${detail('Barcode (P.12)', p.bc12)}${detail('Barcode (P.24)', p.bc24)}${detail('Barcode (P.48)', p.bc48)}
-        ${p.months.map(x => detail('ยอดขาย ' + x.m, fmt(x.v))).join('')}${detail('เฉลี่ย 3 เดือนย้อนหลัง', fmt1(p.avg3m))}
-      </div>
-    </details>`).join('');
-}
-
-function render(){ renderKpis(); renderChips(); renderList(); }
-
-$('kpis').addEventListener('click', e => {
-  const b = e.target.closest('.kpi'); if(!b) return;
-  const s = b.dataset.s;
-  state.status = (s === 'units' || s === state.status) ? 'all' : s;
-  render();
-});
-$('chips').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if(!b) return;
-  state.status = b.dataset.s; render();
-});
-$('q').addEventListener('input', e => { state.q = e.target.value; renderList(); });
-$('sort').addEventListener('change', e => { state.sort = e.target.value; renderList(); });
-
-async function load(){
-  try{
-    if(CONFIG.LIFF_ID){ await liff.init({liffId: CONFIG.LIFF_ID}); }
-  }catch(err){ console.warn('LIFF init failed', err); }
-  try{
-    let rows, updated = new Date();
-    if(CONFIG.API_URL){
-      const res = await fetch(CONFIG.API_URL);
-      if(!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      rows = data.products || [];
-      if(data.updatedAt) updated = new Date(data.updatedAt);
-    }else{
-      rows = DEMO; $('demo').hidden = false;
+function renderList() {
+  let items = ALL.filter(p => {
+    if (state.status !== 'all' && p['สถานะ'] !== state.status) return false;
+    if (state.cat !== 'all' && getCat(p['Code']) !== state.cat) return false;
+    if (state.q) {
+      const q = state.q.toLowerCase();
+      const matchName = String(p['ชื่อสินค้า'] || '').toLowerCase().includes(q);
+      const matchCode = String(p['Code'] || '').toLowerCase().includes(q);
+      if (!matchName && !matchCode) return false;
     }
-    state.items = rows.map(normalize);
-    $('upd').textContent = 'อัปเดต ' + updated.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}) + ' น.';
-    render();
-  }catch(err){
-    $('list').innerHTML = '<div class="err">โหลดข้อมูลไม่สำเร็จ ตรวจสอบ API_URL และสิทธิ์ของ Web app แล้วลองใหม่</div>';
-  }
-}
-load();
-</script>
-</body>
-</html>
+    return true;
+  });
+
+  items.sort((a, b) => {
