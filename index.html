@@ -52,14 +52,12 @@ summary::-webkit-details-marker{display:none}
 .more b{font-weight:500;color:var(--ink);text-align:right;word-break:break-all}
 .empty,.err{padding:28px 16px;text-align:center;color:var(--sub);font-size:14px}
 .err{color:var(--peach-ink)}
-.demo{font-size:12px;background:var(--butter);color:var(--butter-ink);border-radius:12px;padding:6px 12px;margin-bottom:10px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header><h1>สต็อกสินค้า</h1><span class="upd" id="upd"></span></header>
-  <div id="demo" class="demo" hidden>กำลังแสดงข้อมูลตัวอย่าง</div>
   <div class="kpis" id="kpis"></div>
   <div class="tools">
     <input id="q" type="search" placeholder="ค้นหาชื่อ หรือ Code" aria-label="ค้นหาสินค้า">
@@ -75,12 +73,8 @@ summary::-webkit-details-marker{display:none}
   <div class="list" id="list"><div class="empty">กำลังโหลดข้อมูล…</div></div>
 </div>
 
-<script src="https://line-scdn.net"></script>
 <script>
-const CONFIG = {
-  LIFF_ID: '',
-  API_URL: 'https://google.com'
-};
+const API_URL = 'https://google.com';
 
 let ALL = [];
 let state = { status: 'all', cat: 'all', q: '', sort: 'urgent' };
@@ -205,3 +199,9 @@ function renderList() {
             🐱
             ${imgUrl ? `<img src="${esc(imgUrl)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
           </div>
+          <div class="info">
+            <div class="name">${esc(p['ชื่อสินค้า'])}</div>
+            <div class="meta">${esc(p['Code'] || '-')}</div>
+          </div>
+          <div class="right">
+            <div class="qty">${fmt(p['คงเหลือพร้อมขาย'])} <small>กล่อง</small></div>
