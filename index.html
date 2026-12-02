@@ -179,7 +179,7 @@ function renderList(){
       <div class="more">
         ${detail('รหัสสินค้า', p.pid)}${detail('Code', p.code)}${detail('Barcode', p.bc)}
         ${detail('Barcode (P.12)', p.bc12)}${detail('Barcode (P.24)', p.bc24)}${detail('Barcode (P.48)', p.bc48)}
-        ${p.months.map(x => detail('ยอดขาย ' + x.m, fmt(x.v))).join('')}${detail('เฉลี่ย 3 เดือนย้อนหลัง', fmt1(p.avg3m))}
+        ${p.months.map(x => detail('ยอดขาย ' + x.m, fmt(x.v))).join('')}${detail('เฉลี่ย 3 เดือนย้อนหลัง', fmt(p.avg3m) + ' กล่อง')}
       </div>
     </details>`).join('');
 }
