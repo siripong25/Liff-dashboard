@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>สต็อกสินค้า</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://googleapis.com">
+<link href="https://googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f7f4fc;--card:#fff;--ink:#2b2a3a;--sub:#6f6d86;--line:#e9e4f4;--accent:#8e83d9;
 --mint:#dff5ea;--mint-ink:#2c7a57;--butter:#fff3cf;--butter-ink:#7d5a0c;--peach:#ffe1d6;--peach-ink:#a63f2a;--lilac:#ece7fb;--sky:#e2f1fc;--rose:#b8465c;--pink:#fcd5de}
@@ -48,7 +48,7 @@ summary::-webkit-details-marker{display:none}
 .qty small{font-weight:400;font-size:11px;color:var(--sub)}
 .tag{display:inline-block;font-size:11px;border-radius:999px;padding:0 9px}
 .s-ok{background:var(--mint);color:var(--mint-ink)}.s-low{background:var(--butter);color:var(--butter-ink)}.s-crit{background:var(--peach);color:var(--peach-ink)}.s-out{background:var(--rose);color:#fff}.s-na{background:var(--lilac);color:var(--sub)}
-.more{padding:6px 14px 14px;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;color:var(--sub);border-top:1px dashed var(--line);margin:0 14px;padding-left:0;padding-right:0}
+.more{padding:8px 0 14px;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;color:var(--sub);border-top:1px dashed var(--line);margin:0 14px}
 .more b{font-weight:500;color:var(--ink);text-align:right;word-break:break-all}
 .empty,.err{padding:28px 16px;text-align:center;color:var(--sub);font-size:14px}
 .err{color:var(--peach-ink)}
@@ -59,7 +59,7 @@ summary::-webkit-details-marker{display:none}
 <body>
 <div class="wrap">
   <header><h1>สต็อกสินค้า</h1><span class="upd" id="upd"></span></header>
-  <div id="demo" class="demo" hidden>กำลังแสดงข้อมูลตัวอย่าง ใส่ API_URL ในไฟล์เพื่อดึงข้อมูลจาก Google Sheet</div>
+  <div id="demo" class="demo" hidden>กำลังแสดงข้อมูลตัวอย่าง</div>
   <div class="kpis" id="kpis"></div>
   <div class="tools">
     <input id="q" type="search" placeholder="ค้นหาชื่อ หรือ Code" aria-label="ค้นหาสินค้า">
@@ -75,20 +75,12 @@ summary::-webkit-details-marker{display:none}
   <div class="list" id="list"><div class="empty">กำลังโหลดข้อมูล…</div></div>
 </div>
 
-<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="https://line-scdn.net"></script>
 <script>
 const CONFIG = {
-  LIFF_ID: '',   // ใส่ LIFF ID จาก LINE Developers Console (ถ้ามี)
-  API_URL: 'https://script.google.com/macros/s/AKfycbyuyJihju1chsRTM9Htbemfv9IeD0OnFhc7YlcO2RJg9fW_WMk3HB61eb2txTPmC8QLrw/exec'
+  LIFF_ID: '',
+  API_URL: 'https://google.com'
 };
-
-const DEMO = [
-  {"Code": "CJ-1", "ชื่อสินค้า": "แคทเทสต์ กป. ทูน่าเยลลี่", "เฉลี่ย 3 เดือนย้อนหลัง": 9, "คงเหลือพร้อมขาย": 21, "เฉลี่ยขาย/วัน": 0.3, "สถานะ": "ปกติ"},
-  {"Code": "ST-1", "ชื่อสินค้า": "แคทเทสต์ ปลาทูน่าแท่ง รสทูน่า", "เฉลี่ย 3 เดือนย้อนหลัง": 107.33, "คงเหลือพร้อมขาย": 99, "เฉลี่ยขาย/วัน": 3.58, "สถานะ": "ใกล้หมด"},
-  {"Code": "ST-3", "ชื่อสินค้า": "แคทเทสต์ ปลาทูน่าแท่ง รสหอยเชลล์", "เฉลี่ย 3 เดือนย้อนหลัง": 55.33, "คงเหลือพร้อมขาย": 0, "เฉลี่ยขาย/วัน": 1.84, "สถานะ": "หมด"},
-  {"Code": "KT-1", "ชื่อสินค้า": "แคทเทสต์ เพาช์ มูสปลาทูน่าและไก่สูตรลูกแมว", "เฉลี่ย 3 เดือนย้อนหลัง": 122, "คงเหลือพร้อมขาย": 46, "เฉลี่ยขาย/วัน": 4.07, "สถานะ": "วิกฤต"},
-  {"Code": "VG-1", "ชื่อสินค้า": "แคทเทสต์ แวลูมีล ทูน่าในเกรวี่ 60g.", "เฉลี่ย 3 เดือนย้อนหลัง": 0, "คงเหลือพร้อมขาย": 176, "เฉลี่ยขาย/วัน": 0, "สถานะ": "ปกติ"}
-];
 
 let ALL = [];
 let state = { status: 'all', cat: 'all', q: '', sort: 'urgent' };
@@ -97,8 +89,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => {
   const num = Number(n);
-  if (isNaN(num)) return esc(n);
-  return Number.isInteger(num) ? num.toLocaleString('th-TH') : num.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (n === '' || n === null || n === undefined || isNaN(num)) return esc(n ?? '-');
+  return Number.isInteger(num) ? num.toLocaleString('th-TH') : num.toLocaleString('th-TH', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 };
 
 function driveImg(url) {
@@ -190,3 +182,26 @@ function renderList() {
   });
 
   items.sort((a, b) => {
+    if (state.sort === 'urgent') return urgentRank(a['สถานะ']) - urgentRank(b['สถานะ']);
+    if (state.sort === 'name') return String(a['ชื่อสินค้า'] || '').localeCompare(String(b['ชื่อสินค้า'] || ''), 'th');
+    if (state.sort === 'qty') return (Number(a['คงเหลือพร้อมขาย']) || 0) - (Number(b['คงเหลือพร้อมขาย']) || 0);
+    if (state.sort === 'rate') return (Number(b['เฉลี่ย 3 เดือนย้อนหลัง']) || 0) - (Number(a['เฉลี่ย 3 เดือนย้อนหลัง']) || 0);
+    return 0;
+  });
+
+  $('count').textContent = `แสดง ${items.length} จาก ${ALL.length} รายการ`;
+
+  if (!items.length) {
+    $('list').innerHTML = `<div class="empty">ไม่พบสินค้าที่ตรงกับเงื่อนไข</div>`;
+    return;
+  }
+
+  $('list').innerHTML = items.map(p => {
+    const imgUrl = driveImg(p['URL รูป']);
+    return `
+      <details>
+        <summary>
+          <div class="thumb">
+            🐱
+            ${imgUrl ? `<img src="${esc(imgUrl)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+          </div>
