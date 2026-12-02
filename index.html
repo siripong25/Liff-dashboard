@@ -177,8 +177,9 @@ function renderList(){
         <div class="right"><div class="qty">${fmt(p.qty)} <small>กล่อง</small></div><span class="tag s-${p.status}">${esc(p.label || 'ไม่ระบุ')}</span></div>
       </summary>
       <div class="more">
-        ${detail('Code', p.code)}
-        ${detail('เฉลี่ย 3 เดือนย้อนหลัง', fmt1(p.avg3m))}
+        ${detail('รหัสสินค้า', p.pid)}${detail('Code', p.code)}${detail('Barcode', p.bc)}
+        ${detail('Barcode (P.12)', p.bc12)}${detail('Barcode (P.24)', p.bc24)}${detail('Barcode (P.48)', p.bc48)}
+        ${p.months.map(x => detail('ยอดขาย ' + x.m, fmt(x.v))).join('')}${detail('เฉลี่ย 3 เดือนย้อนหลัง', fmt1(p.avg3m))}
       </div>
     </details>`).join('');
 }
